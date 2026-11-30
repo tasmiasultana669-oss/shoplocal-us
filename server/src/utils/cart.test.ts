@@ -6,6 +6,7 @@ describe("calculateCartTotals", () => {
     expect(calculateCartTotals([])).toEqual({
       itemCount: 0,
       subtotalCents: 0,
+      shippingCents: 0,
       taxCents: 0,
       totalCents: 0,
     });
@@ -42,5 +43,11 @@ describe("calculateCartTotals", () => {
 
   it("rejects a fractional quantity", () => {
     expect(() => calculateCartTotals([{ priceCents: 1000, quantity: 1.5 }])).toThrow();
+  });
+
+  it("adds shipping to the total but does not tax it", () => {
+    const totals = calculateCartTotals([{ priceCents: 10000, quantity: 1 }], "NY", 599);
+    expect(totals.taxCents).toBe(400);
+    expect(totals.totalCents).toBe(10000 + 599 + 400);
   });
 });

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { getCartQuote, getSupportedStates } from "../api";
 import { useCart } from "../context/CartContext";
 import { formatPrice, type CartQuote } from "../types";
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, clearCart } = useCart();
+  const navigate = useNavigate();
   const [quote, setQuote] = useState<CartQuote | null>(null);
   const [states, setStates] = useState<string[]>([]);
   const [state, setState] = useState("");
@@ -111,8 +112,14 @@ export default function CartPage() {
                 {formatPrice(quote.totalCents)}
               </dd>
             </dl>
-            <button type="button" className="primary" disabled title="Coming in Step 9">
-              Checkout (coming soon)
+            <button
+              type="button"
+              className="primary"
+              data-testid="checkout-button"
+              disabled={quote.lines.length === 0}
+              onClick={() => navigate("/checkout")}
+            >
+              Checkout
             </button>
             <button type="button" className="link-button" onClick={clearCart}>
               Empty cart

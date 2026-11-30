@@ -12,6 +12,8 @@ A full-stack e-commerce store built around how online shopping works in the Unit
 - **Shopping cart** that survives a page refresh, with quantity controls that respect stock
 - **US sales tax** calculated from the shopper's shipping state
 - **User accounts:** sign up, log in and log out, with a protected account page
+- **Checkout:** US address form with ZIP validation, Standard and Express shipping (free Standard over $50), and payment through **Stripe Checkout** in test mode
+- **Orders:** saved with a copy of each item's price, stock reduced in a database transaction after payment, and order history on the account page
 - **Server-side pricing:** the browser only sends product ids and quantities. Prices, stock limits and totals are always calculated on the server from the database, so a price can't be changed in the browser.
 - **Secure login:** passwords are hashed with bcrypt and never stored; the login token is a signed JWT kept in an `httpOnly` cookie that page scripts can't read; login errors don't reveal which emails have accounts
 - **Clear error handling:** `400` for bad input, `401` when not logged in, `404` for missing products, `409` for duplicate accounts, `500` for server errors
@@ -27,18 +29,20 @@ A full-stack e-commerce store built around how online shopping works in the Unit
 | Frontend | React 19, TypeScript, React Router, Vite |
 | Backend | Node.js, Express 5, TypeScript, JWT + bcrypt authentication |
 | Database | PostgreSQL (hosted on Neon), Prisma ORM with migrations and a seed script |
+| Payments | Stripe Checkout (test mode), with a demo mode when no Stripe key is set |
 | Testing | Vitest (unit tests); Playwright end-to-end tests planned |
 
 ## Testing
 
 Testing is built into the project, not added at the end.
 
-- **43 unit tests** (Vitest) covering the business rules:
+- **62 unit tests** (Vitest) covering the business rules:
   - Sales tax by state, including tax-free states, rounding to the cent, lowercase input and invalid states
   - Turning search, filter and sort options into database queries, including empty input, invalid and negative prices, and unknown sort values
   - Cart totals, including empty carts, multiple items, tax only after a state is chosen, and invalid quantities
   - Sign-up validation (names, email format, password rules) and email normalization
   - Password hashing and login tokens, including wrong passwords, forged tokens and expired tokens
+  - Shipping rules (free-shipping threshold at exactly $50), US address and ZIP validation, and Stripe line items that add up to the order total to the cent
 - Business logic is kept in small, pure functions (`server/src/utils`), so it can be tested without a database.
 - Key elements have `data-testid` attributes, ready for Playwright end-to-end tests.
 
@@ -60,6 +64,8 @@ Create `server/.env` with your database connection string and a long random secr
 ```
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"
 JWT_SECRET="any-long-random-text"
+# Optional: a Stripe TEST key. Without it, checkout runs in demo mode (no card needed).
+STRIPE_SECRET_KEY="sk_test_..."
 ```
 Then set up the database and start the API on http://localhost:4000:
 ```bash
@@ -90,6 +96,10 @@ Open http://localhost:5173.
 | POST | `/api/auth/login` | Log in. Body: `{ "email", "password" }` (`401` if wrong) |
 | POST | `/api/auth/logout` | Log out |
 | GET | `/api/auth/me` | The logged-in user (`401` if not logged in) |
+| GET | `/api/cart/shipping-methods` | Shipping options and prices |
+| POST | `/api/orders/checkout` | Place an order (login required). Body: `{ "items", "address", "shippingMethod" }` (`409` if the cart changed) |
+| GET | `/api/orders` | The logged-in user's orders |
+| GET | `/api/orders/:id` | One of your orders (`404` for anyone else's) |
 | POST | `/api/cart/quote` | Prices a cart from the database. Body: `{ "items": [{ "productId": 1, "quantity": 2 }], "state": "NY" }` |
 
 ## Project structure
@@ -98,16 +108,17 @@ Open http://localhost:5173.
 shoplocal-us/
 ├── client/                 React frontend
 │   └── src/
-│       ├── pages/          Catalog, product, cart, login, sign-up and account pages
+│       ├── pages/          Catalog, product, cart, checkout, order, login, sign-up and account pages
 │       ├── components/     Header, product card and protected-route guard
 │       ├── context/        Cart state (saved in localStorage) and login state
 │       └── api.ts          All calls to the backend
 └── server/                 Express API
     ├── prisma/             Database schema, migrations and seed script
     └── src/
-        ├── routes/         Product, cart and account endpoints
+        ├── routes/         Product, cart, account and order endpoints
         ├── middleware/     Login check for protected routes
-        └── utils/          Tax, search, cart, validation and auth logic, with unit tests
+        ├── services/       Cart pricing from the database and Stripe payments
+        └── utils/          Tax, shipping, address, search, cart, validation and auth logic, with unit tests
 ```
 
 ## Roadmap
@@ -116,14 +127,14 @@ shoplocal-us/
 - [x] PostgreSQL database with Prisma migrations and seed data
 - [x] Shopping cart with server-side pricing and state sales tax
 - [x] User accounts and login
-- [ ] Checkout with shipping options and Stripe (test mode)
+- [x] Checkout with shipping options and Stripe (test mode)
 - [ ] Admin panel for products and orders
 - [ ] Playwright end-to-end tests and accessibility checks
 - [ ] GitHub Actions CI and deployment
 
 ## Notes
 
-Sales tax uses simplified state-level base rates for demonstration. Real stores also add local taxes (for example, New York City's combined rate is 8.875%).
+Sales tax uses simplified state-level base rates for demonstration and is charged on items, not shipping. Real stores also add local taxes (for example, New York City's combined rate is 8.875%).
 
 ## Author
 

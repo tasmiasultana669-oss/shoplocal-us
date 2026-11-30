@@ -4,6 +4,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { authRouter } from "./routes/auth";
 import { cartRouter } from "./routes/cart";
+import { ordersRouter } from "./routes/orders";
 import { productsRouter } from "./routes/products";
 
 // Which websites may call this API. In development, any localhost port is allowed
@@ -24,6 +25,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/products", productsRouter);
 app.use("/api/cart", cartRouter);
+app.use("/api/orders", ordersRouter);
 
 const PORT = process.env.PORT ?? 4000;
 app.listen(PORT, () => {

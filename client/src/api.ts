@@ -1,4 +1,11 @@
-import type { CartQuote, Product, User } from "./types";
+import type {
+  CartQuote,
+  Order,
+  Product,
+  ShippingAddress,
+  ShippingMethod,
+  User,
+} from "./types";
 import type { CartItem } from "./context/CartContext";
 
 const API_URL = "http://localhost:4000/api";
@@ -11,6 +18,15 @@ async function getJson<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+// An error that also carries the server's list of problems (for example, stock changes)
+export class ApiError extends Error {
+  problems: string[];
+  constructor(message: string, problems: string[] = []) {
+    super(message);
+    this.problems = problems;
+  }
+}
+
 async function postJson<T>(path: string, body: unknown, fallbackError: string): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     method: "POST",
@@ -20,7 +36,7 @@ async function postJson<T>(path: string, body: unknown, fallbackError: string): 
   });
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? fallbackError);
+  if (!res.ok) throw new ApiError(data.error ?? fallbackError, data.problems ?? []);
   return data as T;
 }
 
@@ -33,8 +49,10 @@ export const getProduct = (id: string) => getJson<Product>(`/products/${id}`);
 
 export const getSupportedStates = () => getJson<string[]>("/cart/states");
 
-export const getCartQuote = (items: CartItem[], state: string) =>
-  postJson<CartQuote>("/cart/quote", { items, state }, "Could not load your cart");
+export const getCartQuote = (items: CartItem[], state: string, shippingMethod = "") =>
+  postJson<CartQuote>("/cart/quote", { items, state, shippingMethod }, "Could not load your cart");
+
+export const getShippingMethods = () => getJson<ShippingMethod[]>("/cart/shipping-methods");
 
 // ---------- Accounts ----------
 
@@ -52,3 +70,18 @@ export const login = (email: string, password: string) =>
   postJson<User>("/auth/login", { email, password }, "Could not log you in");
 
 export const logout = () => postJson<void>("/auth/logout", {}, "Could not log you out");
+
+// ---------- Orders ----------
+
+export const getPaymentMode = () => getJson<{ mode: "stripe" | "demo" }>("/orders/payment-mode");
+
+export const placeOrder = (items: CartItem[], address: ShippingAddress, shippingMethod: string) =>
+  postJson<{ orderId: number; redirectUrl: string }>(
+    "/orders/checkout",
+    { items, address, shippingMethod },
+    "Could not place your order",
+  );
+
+export const getOrders = () => getJson<Order[]>("/orders");
+
+export const getOrder = (id: string) => getJson<Order>(`/orders/${id}`);

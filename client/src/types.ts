@@ -25,6 +25,7 @@ export interface CartQuote {
   problems: string[];
   itemCount: number;
   subtotalCents: number;
+  shippingCents: number;
   taxCents: number;
   totalCents: number;
 }
@@ -35,3 +36,50 @@ export interface User {
   email: string;
   createdAt: string;
 }
+
+export interface ShippingMethod {
+  id: string;
+  label: string;
+  priceCents: number;
+  freeOverCents: number | null;
+  estimate: string;
+}
+
+export interface ShippingAddress {
+  fullName: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  state: string;
+  zip: string;
+}
+
+export interface OrderItem {
+  id: number;
+  productId: number;
+  name: string;
+  priceCents: number;
+  quantity: number;
+}
+
+export interface Order {
+  id: number;
+  status: "PENDING" | "PAID" | "CANCELED";
+  fullName: string;
+  addressLine1: string;
+  addressLine2: string | null;
+  city: string;
+  state: string;
+  zip: string;
+  shippingMethod: string;
+  subtotalCents: number;
+  shippingCents: number;
+  taxCents: number;
+  totalCents: number;
+  createdAt: string;
+  paidAt: string | null;
+  items: OrderItem[];
+}
+
+export const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });

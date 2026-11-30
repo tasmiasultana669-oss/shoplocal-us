@@ -8,13 +8,14 @@ datasource db {
 }
 
 model Product {
-  id         Int      @id @default(autoincrement())
+  id         Int         @id @default(autoincrement())
   name       String
   category   String
   priceCents Int
-  stock      Int      @default(0)
+  stock      Int         @default(0)
   imageUrl   String
-  createdAt  DateTime @default(now())
+  createdAt  DateTime    @default(now())
+  orderItems OrderItem[]
 }
 
 model User {
@@ -23,4 +24,46 @@ model User {
   name         String
   passwordHash String
   createdAt    DateTime @default(now())
+  orders       Order[]
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELED
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  user            User        @relation(fields: [userId], references: [id])
+  userId          Int
+  status          OrderStatus @default(PENDING)
+  fullName        String
+  addressLine1    String
+  addressLine2    String?
+  city            String
+  state           String
+  zip             String
+  shippingMethod  String
+  subtotalCents   Int
+  shippingCents   Int
+  taxCents        Int
+  totalCents      Int
+  stripeSessionId String?     @unique
+  createdAt       DateTime    @default(now())
+  paidAt          DateTime?
+  items           OrderItem[]
+}
+
+// Name and price are copied at purchase time, so old orders stay correct
+// even if a product's price or name changes later
+model OrderItem {
+  id         Int     @id @default(autoincrement())
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId    Int
+  product    Product @relation(fields: [productId], references: [id])
+  productId  Int
+  name       String
+  priceCents Int
+  quantity   Int
 }

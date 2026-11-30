@@ -8,12 +8,18 @@ export interface CartLine {
 export interface CartTotals {
   itemCount: number;
   subtotalCents: number;
+  shippingCents: number;
   taxCents: number;
   totalCents: number;
 }
 
 // Adds up a cart. Tax is only added once the shopper picks a state.
-export function calculateCartTotals(lines: CartLine[], state?: string): CartTotals {
+// Tax is charged on the items only (shipping tax rules differ by state).
+export function calculateCartTotals(
+  lines: CartLine[],
+  state?: string,
+  shippingCents = 0,
+): CartTotals {
   let itemCount = 0;
   let subtotalCents = 0;
 
@@ -26,5 +32,11 @@ export function calculateCartTotals(lines: CartLine[], state?: string): CartTota
   }
 
   const taxCents = state ? calculateSalesTax(subtotalCents, state) : 0;
-  return { itemCount, subtotalCents, taxCents, totalCents: subtotalCents + taxCents };
+  return {
+    itemCount,
+    subtotalCents,
+    shippingCents,
+    taxCents,
+    totalCents: subtotalCents + shippingCents + taxCents,
+  };
 }

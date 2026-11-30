@@ -1,16 +1,19 @@
 import { prisma } from "../src/db/prisma";
 import { products } from "../src/data/products";
 
+// Adds the sample products only if the store has none yet.
+// It never deletes anything, because orders point to products.
 async function main() {
-  // Empty the table and restart ids at 1, so you can run the seed again safely
-  await prisma.$executeRaw`TRUNCATE TABLE "Product" RESTART IDENTITY`;
+  const existing = await prisma.product.count();
+  if (existing > 0) {
+    console.log(`Store already has ${existing} products, so nothing was added.`);
+    return;
+  }
 
   await prisma.product.createMany({
     data: products.map(({ id, ...product }) => product),
   });
-
-  const count = await prisma.product.count();
-  console.log(`Seeded ${count} products`);
+  console.log(`Seeded ${await prisma.product.count()} products`);
 }
 
 main()
