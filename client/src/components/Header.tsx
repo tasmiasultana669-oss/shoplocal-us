@@ -12,6 +12,11 @@ export default function Header() {
         ShopLocal US
       </Link>
       <nav className="header-nav">
+        {user?.role === "ADMIN" && (
+          <Link to="/admin" data-testid="admin-link">
+            Admin
+          </Link>
+        )}
         {!checking &&
           (user ? (
             <Link to="/account" data-testid="account-link">

@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { adminRouter } from "./routes/admin";
 import { authRouter } from "./routes/auth";
 import { cartRouter } from "./routes/cart";
 import { ordersRouter } from "./routes/orders";
@@ -26,6 +27,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/products", productsRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/orders", ordersRouter);
+app.use("/api/admin", adminRouter);
 
 const PORT = process.env.PORT ?? 4000;
 app.listen(PORT, () => {

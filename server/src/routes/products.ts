@@ -7,7 +7,11 @@ export const productsRouter = Router();
 // GET /api/products?q=mug&category=Kitchen&minPrice=10&maxPrice=30&sort=price-asc
 productsRouter.get("/", async (req, res) => {
   try {
-    const products = await prisma.product.findMany(buildProductQuery(req.query));
+    const { where, orderBy } = buildProductQuery(req.query);
+    const products = await prisma.product.findMany({
+      where: { ...where, isActive: true }, // archived products are hidden from shoppers
+      orderBy,
+    });
     res.json(products);
   } catch (err) {
     console.error(err);
@@ -19,6 +23,7 @@ productsRouter.get("/", async (req, res) => {
 productsRouter.get("/categories", async (_req, res) => {
   try {
     const rows = await prisma.product.findMany({
+      where: { isActive: true },
       select: { category: true },
       distinct: ["category"],
       orderBy: { category: "asc" },
@@ -40,7 +45,7 @@ productsRouter.get("/:id", async (req, res) => {
 
   try {
     const product = await prisma.product.findUnique({ where: { id } });
-    if (!product) {
+    if (!product || !product.isActive) {
       res.status(404).json({ error: "Product not found" });
       return;
     }

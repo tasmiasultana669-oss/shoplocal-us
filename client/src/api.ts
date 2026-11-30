@@ -1,7 +1,12 @@
 import type {
+  AdminOrder,
+  AdminProduct,
+  AdminStats,
   CartQuote,
   Order,
+  OrderStatus,
   Product,
+  ProductForm,
   ShippingAddress,
   ShippingMethod,
   User,
@@ -28,8 +33,17 @@ export class ApiError extends Error {
 }
 
 async function postJson<T>(path: string, body: unknown, fallbackError: string): Promise<T> {
+  return sendJson<T>("POST", path, body, fallbackError);
+}
+
+async function sendJson<T>(
+  method: "POST" | "PUT" | "PATCH",
+  path: string,
+  body: unknown,
+  fallbackError: string,
+): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
-    method: "POST",
+    method,
     credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -85,3 +99,26 @@ export const placeOrder = (items: CartItem[], address: ShippingAddress, shipping
 export const getOrders = () => getJson<Order[]>("/orders");
 
 export const getOrder = (id: string) => getJson<Order>(`/orders/${id}`);
+
+// ---------- Admin ----------
+
+export const getAdminStats = () => getJson<AdminStats>("/admin/stats");
+
+export const getAdminProducts = () => getJson<AdminProduct[]>("/admin/products");
+
+export const getAdminProduct = (id: string) => getJson<AdminProduct>(`/admin/products/${id}`);
+
+export const createProduct = (form: ProductForm) =>
+  sendJson<AdminProduct>("POST", "/admin/products", form, "Could not create product");
+
+export const updateProduct = (id: number, form: ProductForm) =>
+  sendJson<AdminProduct>("PUT", `/admin/products/${id}`, form, "Could not save product");
+
+export const setProductActive = (id: number, isActive: boolean) =>
+  sendJson<AdminProduct>("PATCH", `/admin/products/${id}/active`, { isActive }, "Could not update product");
+
+export const getAdminOrders = (status: string) =>
+  getJson<AdminOrder[]>(`/admin/orders${status ? `?status=${status}` : ""}`);
+
+export const updateOrderStatus = (id: number, status: OrderStatus) =>
+  sendJson<AdminOrder>("PATCH", `/admin/orders/${id}/status`, { status }, "Could not update order");

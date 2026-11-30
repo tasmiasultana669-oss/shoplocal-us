@@ -14,6 +14,7 @@ model Product {
   priceCents Int
   stock      Int         @default(0)
   imageUrl   String
+  isActive   Boolean     @default(true) // false = hidden from the store (archived)
   createdAt  DateTime    @default(now())
   orderItems OrderItem[]
 }
@@ -23,6 +24,7 @@ model User {
   email        String   @unique
   name         String
   passwordHash String
+  role         Role     @default(CUSTOMER)
   createdAt    DateTime @default(now())
   orders       Order[]
 }
@@ -30,7 +32,14 @@ model User {
 enum OrderStatus {
   PENDING
   PAID
+  SHIPPED
+  DELIVERED
   CANCELED
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
 }
 
 model Order {

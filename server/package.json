@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "make-admin": "tsx prisma/makeAdmin.ts"
   },
   "keywords": [],
   "author": "",

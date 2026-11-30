@@ -110,7 +110,8 @@ ordersRouter.post("/checkout", async (req, res) => {
 ordersRouter.get("/", async (_req, res) => {
   try {
     const orders = await prisma.order.findMany({
-      where: { userId: res.locals.userId, status: { not: "CANCELED" } },
+      // Unfinished checkouts (left on the payment page) aren't real orders yet
+      where: { userId: res.locals.userId, status: { not: "PENDING" } },
       orderBy: { createdAt: "desc" },
       include: withItems,
     });

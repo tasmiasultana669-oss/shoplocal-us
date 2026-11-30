@@ -34,6 +34,7 @@ export interface User {
   id: number;
   name: string;
   email: string;
+  role: "CUSTOMER" | "ADMIN";
   createdAt: string;
 }
 
@@ -64,7 +65,7 @@ export interface OrderItem {
 
 export interface Order {
   id: number;
-  status: "PENDING" | "PAID" | "CANCELED";
+  status: OrderStatus;
   fullName: string;
   addressLine1: string;
   addressLine2: string | null;
@@ -83,3 +84,40 @@ export interface Order {
 
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+export type OrderStatus = "PENDING" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELED";
+
+export const STATUS_LABELS: Record<OrderStatus, string> = {
+  PENDING: "Awaiting payment",
+  PAID: "Paid",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  CANCELED: "Canceled",
+};
+
+// ---------- Admin ----------
+
+export interface AdminProduct extends Product {
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface AdminOrder extends Order {
+  user: { name: string; email: string };
+  nextStatuses: OrderStatus[];
+}
+
+export interface AdminStats {
+  revenueCents: number;
+  paidOrders: number;
+  ordersToShip: number;
+  lowStock: { id: number; name: string; stock: number }[];
+}
+
+export interface ProductForm {
+  name: string;
+  category: string;
+  price: string; // dollars, as typed
+  stock: string;
+  imageUrl: string;
+}

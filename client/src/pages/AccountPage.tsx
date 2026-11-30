@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { getOrders } from "../api";
 import { useAuth } from "../context/AuthContext";
-import { formatDate, formatPrice, type Order } from "../types";
+import { STATUS_LABELS, formatDate, formatPrice, type Order } from "../types";
 
 export default function AccountPage() {
   const { user, logout } = useAuth();
@@ -54,8 +54,8 @@ export default function AccountPage() {
                   {order.items.reduce((sum, item) => sum + item.quantity, 0)} items ·{" "}
                   {formatPrice(order.totalCents)}
                 </span>
-                <span className={order.status === "PAID" ? "badge paid" : "badge"}>
-                  {order.status === "PAID" ? "Paid" : "Awaiting payment"}
+                <span className={`badge status-${order.status.toLowerCase()}`}>
+                  {STATUS_LABELS[order.status]}
                 </span>
               </Link>
             </li>

@@ -20,7 +20,7 @@ function setLoginCookie(res: Response, userId: number) {
 }
 
 // Never send the password hash to the browser
-const publicUser = { id: true, name: true, email: true, createdAt: true } as const;
+const publicUser = { id: true, name: true, email: true, role: true, createdAt: true } as const;
 
 // POST /api/auth/signup  { name, email, password }
 authRouter.post("/signup", async (req, res) => {
@@ -67,7 +67,13 @@ authRouter.post("/login", async (req, res) => {
       return;
     }
     setLoginCookie(res, user.id);
-    res.json({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt });
+    res.json({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt,
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Could not log you in" });

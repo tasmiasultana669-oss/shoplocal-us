@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { getOrder } from "../api";
 import { useCart } from "../context/CartContext";
-import { formatDate, formatPrice, type Order } from "../types";
+import { STATUS_LABELS, formatDate, formatPrice, type Order } from "../types";
 
 export default function OrderPage() {
   const { id } = useParams();
@@ -49,7 +49,16 @@ export default function OrderPage() {
 
   return (
     <main className="order-page" data-testid="order-page">
-      {order.status === "PAID" ? (
+      {order.status === "SHIPPED" || order.status === "DELIVERED" || order.status === "CANCELED" ? (
+        <>
+          <h1>Order #{order.id}</h1>
+          <p className={order.status === "CANCELED" ? "notice" : "added"} data-testid="order-status">
+            Status: {STATUS_LABELS[order.status]}
+            {order.status === "SHIPPED" && ". It's on its way!"}
+            {order.status === "CANCELED" && ". Any payment will be refunded."}
+          </p>
+        </>
+      ) : order.status === "PAID" ? (
         <>
           <h1>{justOrdered ? "Thank you for your order!" : `Order #${order.id}`}</h1>
           <p className="added" data-testid="order-status">

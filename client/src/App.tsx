@@ -1,7 +1,12 @@
 import { Route, Routes } from "react-router";
 import Header from "./components/Header";
+import RequireAdmin from "./components/RequireAdmin";
 import RequireAuth from "./components/RequireAuth";
 import AccountPage from "./pages/AccountPage";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
+import AdminProductFormPage from "./pages/admin/AdminProductFormPage";
+import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import CartPage from "./pages/CartPage";
 import CatalogPage from "./pages/CatalogPage";
 import CheckoutPage from "./pages/CheckoutPage";
@@ -44,6 +49,11 @@ export default function App() {
             </RequireAuth>
           }
         />
+        <Route path="/admin" element={<RequireAdmin><AdminDashboardPage /></RequireAdmin>} />
+        <Route path="/admin/products" element={<RequireAdmin><AdminProductsPage /></RequireAdmin>} />
+        <Route path="/admin/products/new" element={<RequireAdmin><AdminProductFormPage /></RequireAdmin>} />
+        <Route path="/admin/products/:id/edit" element={<RequireAdmin><AdminProductFormPage /></RequireAdmin>} />
+        <Route path="/admin/orders" element={<RequireAdmin><AdminOrdersPage /></RequireAdmin>} />
         <Route path="*" element={<p>Page not found.</p>} />
       </Routes>
     </>

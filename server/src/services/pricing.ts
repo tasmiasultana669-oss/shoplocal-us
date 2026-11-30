@@ -41,7 +41,7 @@ export async function priceCart(items: RequestedItem[]) {
 
   for (const item of items) {
     const product = products.find((p) => p.id === item.productId);
-    if (!product) {
+    if (!product || !product.isActive) {
       problems.push("An item in your cart is no longer available and was skipped.");
       continue;
     }
