@@ -24,3 +24,4 @@ export function calculateSalesTax(subtotalCents: number, state: string): number 
   }
   return Math.round(subtotalCents * rate);
 }
+export const SUPPORTED_STATES = Object.keys(STATE_TAX_RATES);

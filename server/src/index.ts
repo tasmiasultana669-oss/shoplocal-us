@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
-import { prisma } from "./db/prisma";
+import { productsRouter } from "./routes/products";
+import { cartRouter } from "./routes/cart";
 
 const app = express();
 app.use(cors());
@@ -10,15 +11,8 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.get("/api/products", async (_req, res) => {
-  try {
-    const products = await prisma.product.findMany({ orderBy: { id: "asc" } });
-    res.json(products);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to load products" });
-  }
-});
+app.use("/api/products", productsRouter);
+app.use("/api/cart", cartRouter);
 
 const PORT = process.env.PORT ?? 4000;
 app.listen(PORT, () => {
