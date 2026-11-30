@@ -11,7 +11,8 @@
     "test": "vitest run",
     "make-admin": "tsx prisma/makeAdmin.ts",
     "db:reset-test": "tsx prisma/resetTestDb.ts",
-    "start": "tsx src/index.ts"
+    "start": "tsx src/index.ts",
+    "update-images": "tsx prisma/updateProductImages.ts"
   },
   "keywords": [],
   "author": "",
