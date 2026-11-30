@@ -28,3 +28,10 @@ export interface CartQuote {
   taxCents: number;
   totalCents: number;
 }
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  createdAt: string;
+}

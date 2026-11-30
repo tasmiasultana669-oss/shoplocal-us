@@ -1,16 +1,27 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import { productsRouter } from "./routes/products";
+import cookieParser from "cookie-parser";
+import { authRouter } from "./routes/auth";
 import { cartRouter } from "./routes/cart";
+import { productsRouter } from "./routes/products";
+
+// Which websites may call this API. In development, any localhost port is allowed
+// (Vite uses 5174, 5175... if 5173 is busy). In production, set CLIENT_URL in .env.
+const LOCALHOST = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
+const allowedOrigin = process.env.CLIENT_URL ?? LOCALHOST;
 
 const app = express();
-app.use(cors());
+// credentials: true lets the browser send the login cookie to the API
+app.use(cors({ origin: allowedOrigin, credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
+app.use("/api/auth", authRouter);
 app.use("/api/products", productsRouter);
 app.use("/api/cart", cartRouter);
 

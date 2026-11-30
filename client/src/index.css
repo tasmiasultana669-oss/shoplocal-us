@@ -98,3 +98,22 @@ button.primary:disabled { background: #9ca3af; cursor: not-allowed; }
   .cart-layout { grid-template-columns: 1fr; }
   .cart-line { grid-template-columns: 56px 1fr auto; }
 }
+
+/* ---------- Step 8: accounts ---------- */
+.header-nav { display: flex; align-items: center; gap: 20px; }
+.header-nav a { color: #1f2937; text-decoration: none; font-weight: 600; }
+
+.auth-page { max-width: 420px; }
+.auth-form {
+  display: grid; gap: 14px; background: #fff; border: 1px solid #e5e7eb;
+  border-radius: 8px; padding: 20px; margin-bottom: 16px;
+}
+.auth-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.auth-form input { padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 15px; font-weight: 400; }
+.auth-form input:focus { outline: 2px solid #1d4ed8; outline-offset: 1px; }
+.auth-form small { color: #6b7280; font-weight: 400; }
+.form-error { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; padding: 8px 12px; border-radius: 6px; margin: 0; }
+
+.account-details { display: grid; grid-template-columns: 140px 1fr; gap: 10px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; }
+.account-details dt { color: #6b7280; }
+.account-details dd { margin: 0; font-weight: 600; }

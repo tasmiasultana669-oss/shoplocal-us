@@ -11,8 +11,10 @@ A full-stack e-commerce store built around how online shopping works in the Unit
 - **Product detail pages** with live stock status
 - **Shopping cart** that survives a page refresh, with quantity controls that respect stock
 - **US sales tax** calculated from the shopper's shipping state
+- **User accounts:** sign up, log in and log out, with a protected account page
 - **Server-side pricing:** the browser only sends product ids and quantities. Prices, stock limits and totals are always calculated on the server from the database, so a price can't be changed in the browser.
-- **Clear error handling:** `400` for bad input, `404` for missing products, `500` for server errors
+- **Secure login:** passwords are hashed with bcrypt and never stored; the login token is a signed JWT kept in an `httpOnly` cookie that page scripts can't read; login errors don't reveal which emails have accounts
+- **Clear error handling:** `400` for bad input, `401` when not logged in, `404` for missing products, `409` for duplicate accounts, `500` for server errors
 
 | Product page | Cart with NY sales tax |
 |---|---|
@@ -23,7 +25,7 @@ A full-stack e-commerce store built around how online shopping works in the Unit
 | Layer | Technology |
 |---|---|
 | Frontend | React 19, TypeScript, React Router, Vite |
-| Backend | Node.js, Express 5, TypeScript |
+| Backend | Node.js, Express 5, TypeScript, JWT + bcrypt authentication |
 | Database | PostgreSQL (hosted on Neon), Prisma ORM with migrations and a seed script |
 | Testing | Vitest (unit tests); Playwright end-to-end tests planned |
 
@@ -31,10 +33,12 @@ A full-stack e-commerce store built around how online shopping works in the Unit
 
 Testing is built into the project, not added at the end.
 
-- **25 unit tests** (Vitest) covering the business rules:
+- **43 unit tests** (Vitest) covering the business rules:
   - Sales tax by state, including tax-free states, rounding to the cent, lowercase input and invalid states
   - Turning search, filter and sort options into database queries, including empty input, invalid and negative prices, and unknown sort values
   - Cart totals, including empty carts, multiple items, tax only after a state is chosen, and invalid quantities
+  - Sign-up validation (names, email format, password rules) and email normalization
+  - Password hashing and login tokens, including wrong passwords, forged tokens and expired tokens
 - Business logic is kept in small, pure functions (`server/src/utils`), so it can be tested without a database.
 - Key elements have `data-testid` attributes, ready for Playwright end-to-end tests.
 
@@ -52,9 +56,10 @@ You need **Node.js 20.19+, 22.12+ or 24+** and a **PostgreSQL** database (local,
 cd server
 npm install
 ```
-Create `server/.env` with your database connection string:
+Create `server/.env` with your database connection string and a long random secret for login tokens:
 ```
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"
+JWT_SECRET="any-long-random-text"
 ```
 Then set up the database and start the API on http://localhost:4000:
 ```bash
@@ -81,6 +86,10 @@ Open http://localhost:5173.
 | GET | `/api/products/categories` | List of categories |
 | GET | `/api/products/:id` | One product (`400` for an invalid id, `404` if not found) |
 | GET | `/api/cart/states` | States the store ships to |
+| POST | `/api/auth/signup` | Create an account. Body: `{ "name", "email", "password" }` (`400` invalid, `409` email taken) |
+| POST | `/api/auth/login` | Log in. Body: `{ "email", "password" }` (`401` if wrong) |
+| POST | `/api/auth/logout` | Log out |
+| GET | `/api/auth/me` | The logged-in user (`401` if not logged in) |
 | POST | `/api/cart/quote` | Prices a cart from the database. Body: `{ "items": [{ "productId": 1, "quantity": 2 }], "state": "NY" }` |
 
 ## Project structure
@@ -89,15 +98,16 @@ Open http://localhost:5173.
 shoplocal-us/
 ├── client/                 React frontend
 │   └── src/
-│       ├── pages/          Catalog, product detail and cart pages
-│       ├── components/     Header and product card
-│       ├── context/        Cart state (saved in localStorage)
+│       ├── pages/          Catalog, product, cart, login, sign-up and account pages
+│       ├── components/     Header, product card and protected-route guard
+│       ├── context/        Cart state (saved in localStorage) and login state
 │       └── api.ts          All calls to the backend
 └── server/                 Express API
     ├── prisma/             Database schema, migrations and seed script
     └── src/
-        ├── routes/         Product and cart endpoints
-        └── utils/          Tax, search and cart logic, with unit tests
+        ├── routes/         Product, cart and account endpoints
+        ├── middleware/     Login check for protected routes
+        └── utils/          Tax, search, cart, validation and auth logic, with unit tests
 ```
 
 ## Roadmap
@@ -105,7 +115,7 @@ shoplocal-us/
 - [x] Product catalog with search, filters and sorting
 - [x] PostgreSQL database with Prisma migrations and seed data
 - [x] Shopping cart with server-side pricing and state sales tax
-- [ ] User accounts and login
+- [x] User accounts and login
 - [ ] Checkout with shipping options and Stripe (test mode)
 - [ ] Admin panel for products and orders
 - [ ] Playwright end-to-end tests and accessibility checks
