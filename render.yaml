@@ -1,0 +1,24 @@
+# Render Blueprint: describes the backend server so Render can set it up
+# automatically (Dashboard → New → Blueprint → pick this repo).
+services:
+  - type: web
+    name: shoplocal-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci --include=dev && npx prisma generate && npx prisma migrate deploy
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false # you paste your Neon connection string when creating the service
+      - key: CLIENT_URL
+        sync: false # your Vercel website address, e.g. https://shoplocal-us.vercel.app
+      - key: JWT_SECRET
+        generateValue: true # Render creates a long random secret for you
+      - key: STRIPE_SECRET_KEY
+        sync: false # optional: a Stripe TEST key (sk_test_...). Leave empty for demo mode.

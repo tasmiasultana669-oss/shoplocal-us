@@ -13,8 +13,11 @@ import type {
 } from "./types";
 import type { CartItem } from "./context/CartContext";
 
-// The backend address. Tests and deployments can change it with VITE_API_URL.
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000/api";
+// The backend address. On the live site the browser calls /api on the same website,
+// and Vercel forwards those requests to the backend (see vercel.json).
+// Locally it's the dev server on port 4000. Tests can override it with VITE_API_URL.
+const API_URL =
+  import.meta.env.VITE_API_URL ?? (import.meta.env.PROD ? "/api" : "http://localhost:4000/api");
 
 // credentials: "include" sends the login cookie with every request
 async function getJson<T>(path: string): Promise<T> {

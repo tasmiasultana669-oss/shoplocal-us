@@ -82,7 +82,11 @@ authRouter.post("/login", async (req, res) => {
 
 // POST /api/auth/logout
 authRouter.post("/logout", (_req, res) => {
-  res.clearCookie(AUTH_COOKIE, { httpOnly: true, sameSite: "lax" });
+  res.clearCookie(AUTH_COOKIE, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
   res.status(204).end();
 });
 

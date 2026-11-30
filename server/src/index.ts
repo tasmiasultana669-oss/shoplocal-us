@@ -14,6 +14,9 @@ const LOCALHOST = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
 const allowedOrigin = process.env.CLIENT_URL ?? LOCALHOST;
 
 const app = express();
+// In production the app sits behind proxies (Render and Vercel) that handle HTTPS.
+// This tells Express to trust them, so it knows the visitor's connection is secure.
+if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 // credentials: true lets the browser send the login cookie to the API
 app.use(cors({ origin: allowedOrigin, credentials: true }));
 app.use(express.json());
