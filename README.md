@@ -4,7 +4,9 @@
 
 A full-stack e-commerce store built around how online shopping works in the United States: state-based sales tax, server-side price checks, and stock limits. Built with React, Node.js, TypeScript and PostgreSQL, with automated tests from the start.
 
-**Live demo:** _coming soon_ · Backend on Render, frontend on Vercel, database on Neon
+**🛒 Live demo: [shoplocal-us.vercel.app](https://shoplocal-us.vercel.app)** · Frontend on Vercel, API on Render, database on Neon
+
+> The free API server sleeps when idle, so the first load can take up to a minute. Checkout runs in demo mode: no real payment is taken.
 
 ![Product catalog with search, filters and sorting](docs/screenshots/catalog.png)
 
