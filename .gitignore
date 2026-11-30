@@ -3,3 +3,8 @@ dist/
 .env
 **/src/generated/
 .DS_Store
+
+# Playwright test output
+test-results/
+playwright-report/
+blob-report/

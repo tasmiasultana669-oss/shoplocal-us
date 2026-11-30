@@ -1,0 +1,19 @@
+{
+  "name": "shoplocal-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:prepare": "node scripts/prepare-db.mjs",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.65",
+    "@types/node": "^24.19.4",
+    "dotenv": "^18.0.10",
+    "typescript": "^5.9.3"
+  }
+}

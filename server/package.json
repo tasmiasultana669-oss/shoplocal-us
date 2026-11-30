@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "test": "vitest run",
-    "make-admin": "tsx prisma/makeAdmin.ts"
+    "make-admin": "tsx prisma/makeAdmin.ts",
+    "db:reset-test": "tsx prisma/resetTestDb.ts"
   },
   "keywords": [],
   "author": "",

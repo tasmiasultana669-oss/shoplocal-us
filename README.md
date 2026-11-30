@@ -1,5 +1,7 @@
 # ShopLocal US
 
+[![CI](https://github.com/tasmiasultana669-oss/shoplocal-us/actions/workflows/ci.yml/badge.svg)](https://github.com/tasmiasultana669-oss/shoplocal-us/actions/workflows/ci.yml)
+
 A full-stack e-commerce store built around how online shopping works in the United States: state-based sales tax, server-side price checks, and stock limits. Built with React, Node.js, TypeScript and PostgreSQL, with automated tests from the start.
 
 ![Product catalog with search, filters and sorting](docs/screenshots/catalog.png)
@@ -32,26 +34,48 @@ A full-stack e-commerce store built around how online shopping works in the Unit
 | Backend | Node.js, Express 5, TypeScript, JWT + bcrypt authentication |
 | Database | PostgreSQL (hosted on Neon), Prisma ORM with migrations and a seed script |
 | Payments | Stripe Checkout (test mode), with a demo mode when no Stripe key is set |
-| Testing | Vitest (unit tests); Playwright end-to-end tests planned |
+| Testing | Vitest (unit), Playwright (end-to-end, API and accessibility with axe-core) |
+| CI | GitHub Actions: type checks, lint, build, unit tests and the full Playwright suite on every push |
 
 ## Testing
 
-Testing is built into the project, not added at the end.
+Testing is built into the project, not added at the end. **125 automated tests** run on every push through GitHub Actions.
 
-- **78 unit tests** (Vitest) covering the business rules:
-  - Sales tax by state, including tax-free states, rounding to the cent, lowercase input and invalid states
-  - Turning search, filter and sort options into database queries, including empty input, invalid and negative prices, and unknown sort values
-  - Cart totals, including empty carts, multiple items, tax only after a state is chosen, and invalid quantities
-  - Sign-up validation (names, email format, password rules) and email normalization
-  - Password hashing and login tokens, including wrong passwords, forged tokens and expired tokens
-  - Shipping rules (free-shipping threshold at exactly $50), US address and ZIP validation, and Stripe line items that add up to the order total to the cent
-  - Admin product form validation (prices in dollars to cents without floating-point errors) and order status rules (orders can only move forward)
-- Business logic is kept in small, pure functions (`server/src/utils`), so it can be tested without a database.
-- Key elements have `data-testid` attributes, ready for Playwright end-to-end tests.
+### Unit tests: 78 (Vitest)
+Business rules live in small, pure functions (`server/src/utils`), so they're tested without a database:
+- Sales tax by state, including tax-free states, rounding to the cent and invalid states
+- Search, filter and sort options turned into database queries, including invalid and negative prices
+- Cart totals, shipping rules (free-shipping threshold at exactly $50) and US address/ZIP validation
+- Sign-up validation, password hashing, and login tokens (wrong passwords, forged and expired tokens)
+- Stripe line items that add up to the order total to the cent
+- Admin product form (dollars to cents without floating-point errors) and order status rules
+
+### End-to-end tests: 47 (Playwright)
+Real browser tests of complete user journeys, written with the **Page Object Model** (`e2e/pages`) and custom **fixtures** for logged-in customers and admins (`e2e/fixtures`):
+
+| Suite | What it covers |
+|---|---|
+| Catalog (9) | Search, filters, sorting, shareable filter URLs, sold-out and missing products |
+| Cart (6) | Badge and subtotal, quantity controls, state sales tax, refresh persistence, stock limits |
+| Accounts (8) | Sign-up validation, duplicate emails, safe login errors, protected pages, `httpOnly` cookie |
+| Checkout (5) | Login redirect, ZIP validation, shipping rules, order confirmation and stock decrease |
+| Admin (6) | Customers blocked (UI and API `403`), add/edit/archive products, ship/deliver/cancel orders |
+| API security (7) | Price tampering ignored, invalid quantities, other users' orders, forged cookies, no password hashes |
+| Accessibility (6) | axe-core WCAG 2.1 A/AA scans of the main pages |
+
+The tests start their own copy of the store on separate ports against a **separate test database**, which is reset to known data before each run. A safety check refuses to reset any database whose name doesn't contain `test`.
 
 ```bash
-cd server
-npm test
+# Unit tests
+cd server && npm test
+
+# End-to-end tests (first time: create e2e/.env from e2e/.env.example)
+cd e2e
+npm install
+npx playwright install chromium
+npm run db:prepare     # create tables in the test database
+npm test               # run all 47 tests
+npm run test:ui        # or watch them run step by step
 ```
 
 ## Run it locally
@@ -122,6 +146,7 @@ Log out and back in, and an **Admin** link appears in the header.
 
 ```
 shoplocal-us/
+├── .github/workflows/     CI pipeline (GitHub Actions)
 ├── client/                 React frontend
 │   └── src/
 │       ├── pages/          Catalog, product, cart, checkout, order, login, sign-up and account pages
@@ -129,6 +154,10 @@ shoplocal-us/
 │       ├── components/     Header, product card, admin tabs and login/admin route guards
 │       ├── context/        Cart state (saved in localStorage) and login state
 │       └── api.ts          All calls to the backend
+├── e2e/                    Playwright tests
+│   ├── pages/              Page objects
+│   ├── fixtures/           Logged-in customer/admin fixtures and test data
+│   └── tests/              Catalog, cart, auth, checkout, admin, API security and accessibility tests
 └── server/                 Express API
     ├── prisma/             Database schema, migrations, seed script and make-admin script
     └── src/
@@ -146,8 +175,9 @@ shoplocal-us/
 - [x] User accounts and login
 - [x] Checkout with shipping options and Stripe (test mode)
 - [x] Admin panel for products and orders
-- [ ] Playwright end-to-end tests and accessibility checks
-- [ ] GitHub Actions CI and deployment
+- [x] Playwright end-to-end tests and accessibility checks
+- [x] GitHub Actions CI
+- [ ] Deployment
 
 ## Notes
 
